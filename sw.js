@@ -1,5 +1,5 @@
 // Al cambiar cualquier archivo, sube el número de versión.
-const V = 'cabala-3';
+const V = 'cabala-5';
 const F = [
  "./",
  "index.html",
