@@ -20,9 +20,10 @@ async function db(tienda, modo, f) {
 const todos = t => db(t, 'readonly', s => s.getAll()), poner = (t, v) => db(t, 'readwrite', s => s.put(v)), quitar = (t, id) => db(t, 'readwrite', s => s.delete(id));
 let items = [], notas = [];
 
-const CATS = { manana: 'Mañana', noche: 'Noche', ambos: 'Mañana y noche', meditacion: 'Meditaciones', perdon: 'Cartas del perdón', estudio: 'Estudio' };
+const CATS = { manana: 'Mañana', noche: 'Noche', ambos: 'Mañana y noche', meditacion: 'Meditaciones', perdon: 'Cartas del perdón', frecuencia: 'Frecuencia Divina', estudio: 'Estudio' };
+const CURSOS = { academia: 'https://academia.cocreadores.com/home', frecuencia: 'https://www.pablovazquezkunz.com/products/frecuencia-divina/categories/2158357992' };
 const en = (i, m) => i.cat === m || (i.cat === 'ambos' && (m === 'manana' || m === 'noche'));
-const CLASES = { pdf: 'PDF', audio: 'Audio', enlace: 'Enlace a la academia' };
+const CLASES = { pdf: 'PDF', audio: 'Audio', enlace: 'Enlace' };
 
 // ---------- Árbol de la Vida ----------
 const SEF = [
@@ -81,12 +82,12 @@ ${m.map(x => `<section class="banda"><h2>${nom[x]}</h2>${listaRutina(x)}<div cla
     return `<div class="campo"><div class="dentro"><h1>Biblioteca</h1><p>Lo que agregas se guarda en este teléfono y no se envía a ningún lugar.</p><div class="fila"><button data-importar style="background:#fff;color:var(--campo);font-weight:600">Agregar PDFs o audios</button><button class="borde" data-enlace>Agregar enlace</button></div></div></div>
 <section class="banda"><div class="chips">${Object.entries({ todo: 'Todo', ...CATS }).filter(([k]) => k !== 'ambos').map(([k, n]) => `<button data-filtro="${k}" aria-pressed="${k === filtro}">${n}</button>`).join('')}</div>
 ${l.length ? `<ul>${l.map(i => `<li><button class="abrir" data-abrir="i:${esc(i.id)}"><b>${esc(i.titulo)}</b><small>${CLASES[i.clase]}, ${CATS[i.cat]}</small></button><button data-editar="${esc(i.id)}" aria-label="Editar ${esc(i.titulo)}">Editar</button></li>`).join('')}</ul>`
-        : `<h3>Aquí van tus materiales</h3><p>Descarga en la academia los PDFs que tengan botón de descarga. Luego toca «Agregar PDFs o audios» y selecciónalos todos a la vez.</p>`}
-${filtro === 'todo' ? '<div class="fila"><button class="borde" data-academia>Abrir la academia</button></div>' : ''}</section>
+        : `<h3>Aquí van tus materiales</h3><p>Descarga en la página del curso los PDFs y audios que tengan botón de descarga. Luego toca «Agregar PDFs o audios» y selecciónalos todos a la vez.</p>`}
+<div class="fila">${filtro === 'frecuencia' ? '' : '<button class="borde" data-curso="academia">Abrir CoCreadores</button>'}${filtro === 'todo' || filtro === 'frecuencia' ? '<button class="borde" data-curso="frecuencia">Abrir Frecuencia Divina</button>' : ''}</div></section>
 ${ts.length ? `<section class="banda"><h2>Oraciones y Salmos</h2><ul>${ts.map(t => `<li><button class="abrir" data-abrir="t:${t.id}"><b>${t.titulo}</b><small>${t.cuando}</small></button></li>`).join('')}</ul></section>` : ''}`;
   },
   carro() {
-    const q = cola[pos], ls = { manana: 'Mañana', noche: 'Noche', meditacion: 'Meditaciones', salmos: 'Salmos', audios: 'Mis audios', notas: 'Mis notas' };
+    const q = cola[pos], ls = { manana: 'Mañana', noche: 'Noche', meditacion: 'Meditaciones', salmos: 'Salmos', audios: 'Mis audios', notas: 'Mis notas', frecuencia: 'Frecuencia Divina' };
     return `<div class="campo carro"><div class="dentro"><div class="suena"><p>${q ? `${pos + 1} de ${cola.length}` : 'Modo carro'}</p><h1>${q ? esc(q.titulo) : 'Elige qué escuchar'}</h1>${q ? '' : '<p>Conecta el Bluetooth y elige una lista antes de arrancar.</p>'}</div>
 <div class="mandos"><button id="ant" aria-label="Anterior"><svg viewBox="0 0 24 24"><path d="M5 5h3v14H5zM20 5v14L9 12z"/></svg></button><button id="play" aria-label="${sonando ? 'Pausar' : 'Reproducir'}"><svg viewBox="0 0 24 24"><path d="${sonando ? 'M6 4h4v16H6zM14 4h4v16h-4z' : 'M7 4v16l13-8z'}"/></svg></button><button id="sig" aria-label="Siguiente"><svg viewBox="0 0 24 24"><path d="M16 5h3v14h-3zM4 5v14l11-7z"/></svg></button></div>
 <div class="listas">${Object.entries(ls).map(([k, n]) => `<button data-lista="${k}" aria-pressed="${k === listaActual}">${n}</button>`).join('')}</div></div></div>`;
@@ -170,7 +171,7 @@ let cerrarVer = () => {};
 function cerrarPDF() { turno++; cerrarVer(); cerrarVer = () => {}; $('#paginas').onscroll = null; $('#paginas').innerHTML = ''; pdfAbierto?.destroy(); pdfAbierto = null; $('#lector').hidden = true; }
 
 // ---------- Importar ----------
-const adivinar = n => { n = n.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); const m = /manana|matutin|despertar/.test(n), o = /noche|nocturn|dormir/.test(n); return m && o ? 'ambos' : /perdon/.test(n) ? 'perdon' : /medita/.test(n) ? 'meditacion' : o ? 'noche' : m ? 'manana' : 'estudio'; };
+const adivinar = n => { n = n.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); const m = /manana|matutin|despertar/.test(n), o = /noche|nocturn|dormir/.test(n); return /frecuencia/.test(n) ? 'frecuencia' : m && o ? 'ambos' : /perdon/.test(n) ? 'perdon' : /medita/.test(n) ? 'meditacion' : o ? 'noche' : m ? 'manana' : 'estudio'; };
 async function importar(fs) {
   let ok = 0, rep = 0, mal = 0;
   for (const f of fs) {
@@ -188,7 +189,7 @@ async function importar(fs) {
 }
 const opciones = c => Object.entries(CATS).map(([k, n]) => `<option value="${k}" ${k === c ? 'selected' : ''}>${n}</option>`).join('');
 const camposPaginas = i => `<div id="rangos" data-cat="${i.cat}">${[['manana', 'Páginas que se leen en la mañana'], ['noche', 'Páginas que se leen en la noche'], ['todo', 'Páginas que se leen al tocar Escuchar en el PDF']].map(([m, n]) => `<fieldset data-r="${m}"><legend>${n}</legend>${[0, 1].map(k => `<label>${k ? 'Hasta' : 'Desde'}<input type="number" min="1" inputmode="numeric" id="r${m}${k}" name="r.${m}.${k}" placeholder="${k ? 'Última' : 'Primera'}" value="${i.rangos?.[m]?.[k] || ''}"></label>`).join('')}</fieldset>`).join('')}</div>`;
-const formItem = i => abrirHoja(`<form data-form="item" data-id="${esc(i?.id || '')}"><h2>${i ? 'Editar' : 'Agregar enlace'}</h2>${i ? '' : '<p>Guarda la página de una oración o meditación de la academia para abrirla con un toque.</p>'}<label>Nombre<input name="titulo" id="titulo" required value="${esc(i?.titulo)}"></label>${!i || i.clase === 'enlace' ? `<label>Dirección<input name="url" id="url" type="url" required placeholder="https://" value="${esc(i?.url)}"></label>` : ''}<label>Categoría<select name="cat" id="cat">${opciones(i?.cat || (filtro === 'todo' ? 'manana' : filtro))}</select></label>${i?.clase === 'pdf' ? camposPaginas(i) : ''}<p class="gris">Lo que pongas en Mañana o Noche aparece también en tu rutina.</p><div class="fila"><button class="lleno">Guardar</button><button type="button" class="borde" data-cerrar>Cancelar</button>${i ? `<button type="button" class="peligro" data-borraritem="${esc(i.id)}">Quitar</button>` : ''}</div></form>`);
+const formItem = i => abrirHoja(`<form data-form="item" data-id="${esc(i?.id || '')}"><h2>${i ? 'Editar' : 'Agregar enlace'}</h2>${i ? '' : '<p>Guarda la página de una oración, clase o meditación para abrirla con un toque.</p>'}<label>Nombre<input name="titulo" id="titulo" required value="${esc(i?.titulo)}"></label>${!i || i.clase === 'enlace' ? `<label>Dirección<input name="url" id="url" type="url" required placeholder="https://" value="${esc(i?.url)}"></label>` : ''}<label>Categoría<select name="cat" id="cat">${opciones(i?.cat || (filtro === 'todo' ? 'manana' : filtro))}</select></label>${i?.clase === 'pdf' ? camposPaginas(i) : ''}<p class="gris">Lo que pongas en Mañana o Noche aparece también en tu rutina.</p><div class="fila"><button class="lleno">Guardar</button><button type="button" class="borde" data-cerrar>Cancelar</button>${i ? `<button type="button" class="peligro" data-borraritem="${esc(i.id)}">Quitar</button>` : ''}</div></form>`);
 
 // ---------- Diario ----------
 const CARTA = 'Para:\n\nLo que pasó:\n\nLo que sentí:\n\nLo que aprendí de esto:\n\nLo que hoy decido soltar:\n\nLo que te deseo, y me deseo:\n';
@@ -298,7 +299,7 @@ document.addEventListener('click', async e => {
   else if (d.filtro) { filtro = d.filtro; pintar(); }
   else if ('importar' in d) $('#archivos').click();
   else if ('enlace' in d) formItem();
-  else if ('academia' in d) window.open('https://academia.cocreadores.com/home', '_blank', 'noopener');
+  else if (d.curso) window.open(CURSOS[d.curso], '_blank', 'noopener');
   else if (d.editar) formItem(items.find(i => i.id === d.editar));
   else if (d.borraritem) { const i = items.find(x => x.id === d.borraritem); if (confirm(`¿Quitar «${i.titulo}» de la aplicación?`)) { await quitar('items', i.id); items = items.filter(x => x !== i); hoja.close(); pintar(); } }
   else if (d.escribir) { const s = SEF[d.escribir]; formNota({ titulo: `${s[0]}: ${s[5]}` }); }

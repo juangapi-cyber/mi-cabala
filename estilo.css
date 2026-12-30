@@ -62,3 +62,4 @@ label.opcion{display:flex;gap:12px;align-items:center;min-height:44px;margin-top
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 fieldset{border:0;padding:0;margin:16px 0 0;display:grid;grid-template-columns:1fr 1fr;gap:0 12px}legend{font-weight:500;padding:0}fieldset label{margin-top:4px;font-weight:400}
 #rangos:not([data-cat=manana],[data-cat=ambos]) [data-r=manana],#rangos:not([data-cat=noche],[data-cat=ambos]) [data-r=noche]{display:none}
+.listas button:last-child:nth-child(odd){grid-column:1/-1}
