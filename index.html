@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mi Cábala</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1b4fc4">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mi Cábala"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="iconos/icono-192.png"><link rel="apple-touch-icon" href="iconos/icono-180.png">
+<link rel="stylesheet" href="estilo.css"></head>
+<body>
+<main id="vista"></main>
+<nav aria-label="Secciones">
+<button data-ir="hoy">Hoy</button><button data-ir="biblioteca">Biblioteca</button><button data-ir="carro">Carro</button><button data-ir="diario">Diario</button>
+</nav>
+<dialog id="hoja"></dialog>
+<section id="lector" hidden aria-label="Lector de PDF"><header><button id="cerrarLector">Cerrar</button><span id="tituloLector"></span><span id="pagina"></span></header><div id="paginas"></div></section>
+<div id="aviso" role="status"></div>
+<audio id="audio" preload="metadata"></audio>
+<input id="archivos" type="file" multiple accept="application/pdf,.pdf,audio/*,.mp3,.m4a,.wav,.ogg,.aac" hidden>
+<input id="respaldo" type="file" accept="application/json,.json" hidden>
+<script type="module" src="app.js"></script>
+</body></html>
